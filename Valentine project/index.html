@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Be My Valentine?</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Floating hearts animation */
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      width: 18px;
+      height: 18px;
+      transform: rotate(45deg);
+      opacity: 0.75;
+      animation: floatUp linear infinite;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.15));
+    }
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: inherit;
+    }
+    .heart::before { left: -9px; top: 0; }
+    .heart::after  { left: 0; top: -9px; }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(45deg); opacity: 0; }
+      10%  { opacity: 0.8; }
+      100% { transform: translateY(-110vh) rotate(45deg); opacity: 0; }
+    }
+
+    /* Gentle glow */
+    .glow {
+      box-shadow:
+        0 20px 60px rgba(236, 72, 153, 0.25),
+        0 10px 30px rgba(244, 63, 94, 0.18);
+    }
+
+    /* Soft button shine */
+    .shine {
+      position: relative;
+      overflow: hidden;
+    }
+    .shine::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 50%;
+      height: 200%;
+      transform: rotate(25deg);
+      background: rgba(255,255,255,0.35);
+      transition: left 600ms ease;
+    }
+    .shine:hover::after {
+      left: 140%;
+    }
+
+    /* Subtle float */
+    @keyframes bob {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .bob { animation: bob 2.6s ease-in-out infinite; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-pink-200 via-rose-100 to-purple-200 overflow-hidden">
+  <!-- Floating hearts container -->
+  <div id="hearts" class="pointer-events-none absolute inset-0"></div>
+
+  <main class="min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-xl">
+      <div class="glow bob rounded-3xl border border-white/50 bg-white/50 backdrop-blur-xl p-8 sm:p-10 text-center relative">
+        <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white shadow-lg">
+          <span class="text-3xl">💘</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-rose-700">
+          Will you be my Valentine?
+        </h1>
+
+        <p class="mt-4 text-base sm:text-lg text-rose-700/80">
+          You make my world softer, brighter, and a little more magical.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+          <button
+            id="yesBtn"
+            class="shine rounded-2xl px-6 py-3 font-semibold text-white
+                   bg-gradient-to-r from-pink-500 to-rose-500
+                   shadow-lg shadow-rose-400/30
+                   hover:scale-[1.02] active:scale-[0.98]
+                   transition transform"
+          >
+            Yes 💗
+          </button>
+
+          <button
+            id="noBtn"
+            class="rounded-2xl px-6 py-3 font-semibold text-rose-700
+                   bg-white/70 border border-rose-200
+                   hover:bg-white hover:shadow
+                   transition"
+          >
+            No 🙈
+          </button>
+        </div>
+
+        <!-- Surprise Love Message -->
+        <div id="msg" class="mt-6 hidden opacity-0 transition-all duration-700 scale-90">
+          <div class="rounded-2xl bg-gradient-to-r from-pink-100 to-rose-100 border border-rose-200 p-6 shadow-lg">
+            <p class="text-2xl font-bold text-rose-600 animate-pulse">
+              You said YES!!! 😍💞
+            </p>
+
+            <p class="mt-4 text-lg text-rose-700 leading-relaxed">
+              You just made my heart skip a beat 💓🥹<br />
+              I promise to make you smile every day 😘<br />
+              To laugh with you, support you, and adore you always 💖✨
+            </p>
+
+            <p class="mt-4 text-xl">
+              I love you so much baby girl💘🌹💕
+            </p>
+
+            <p class="mt-4 text-sm text-rose-700/70">
+              P.S. Click <span class="font-semibold">“Forever Yours 💍💖”</span> 
+            </p>
+          </div>
+        </div>
+
+        <p class="mt-8 text-xs text-rose-700/60">
+          Made with love • click “Yes” for a surprise 💝
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ✅ Put your MP3 file in the SAME folder as this HTML and name it: lover.mp3 -->
+  <audio id="bgMusic" loop>
+    <source src="lover.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    const hearts = document.getElementById("hearts");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const msg = document.getElementById("msg");
+    const music = document.getElementById("bgMusic");
+
+    let readyToPlay = false;
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function spawnHeart() {
+      const h = document.createElement("div");
+      h.className = "heart";
+      const size = random(10, 22);
+      h.style.width = size + "px";
+      h.style.height = size + "px";
+      h.style.left = random(0, 100) + "vw";
+      h.style.animationDuration = random(5, 10) + "s";
+      h.style.animationDelay = random(0, 1.5) + "s";
+
+      // cute pastel colors
+      const colors = ["#fb7185", "#f472b6", "#fda4af", "#f9a8d4", "#f43f5e"];
+      h.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+      hearts.appendChild(h);
+      setTimeout(() => h.remove(), 11000);
+    }
+
+    // keep some hearts floating
+    setInterval(spawnHeart, 350);
+
+    function burstHearts() {
+      for (let i = 0; i < 18; i++) spawnHeart();
+    }
+
+    // ✅ Two-step click:
+    // 1) First click shows message and changes button to "Forever Yours"
+    // 2) Second click plays the song
+    yesBtn.addEventListener("click", async () => {
+      if (!readyToPlay) {
+        msg.classList.remove("hidden");
+
+        // smooth fade + pop animation
+        setTimeout(() => {
+          msg.classList.remove("opacity-0", "scale-90");
+          msg.classList.add("opacity-100", "scale-100");
+        }, 100);
+
+        burstHearts();
+
+        yesBtn.textContent = "Forever Yours 💍💖";
+        yesBtn.classList.add("animate-bounce");
+
+        noBtn.style.display = "none";
+
+        readyToPlay = true;
+        return;
+      }
+
+      // second click: play music
+      try {
+        await music.play();
+        yesBtn.textContent = "Playing Lover 🎶💖";
+      } catch (e) {
+        // If browser blocks it for any reason, user can click again
+        yesBtn.textContent = "Tap again to play 🎶💖";
+      }
+    });
+
+    // Make "No" button playfully dodge the cursor
+    function dodge() {
+      const card = noBtn.closest(".glow");
+      const rect = card.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const maxX = rect.width - btnRect.width - 20;
+      const maxY = rect.height - btnRect.height - 20;
+
+      const x = Math.max(10, Math.min(maxX, random(10, maxX)));
+      const y = Math.max(10, Math.min(maxY, random(10, maxY)));
+
+      noBtn.style.position = "absolute";
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    }
+
+    noBtn.addEventListener("mouseenter", dodge);
+    noBtn.addEventListener("click", dodge);
+  </script>
+</body>
+</html>
